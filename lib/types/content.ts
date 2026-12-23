@@ -9,7 +9,7 @@ export type File = {
 export type ElmFile = {
   path: Path;
   source: Source;
-  ast?: Ast | null;
+  parsed?: ParsedModule | null;
   lastUpdatedTime?: Date | null;
 };
 
@@ -87,3 +87,19 @@ export type LinksToRuleDocs = Record<string, string>;
 export type Source = Path;
 
 export type Ast = Record<string, unknown>;
+
+/**
+ * A parsed Elm module, where the AST is still an object.
+ */
+export type UnserializedParsedModule = {
+  moduleName: string[];
+  importedModules: string[][];
+  ast: Ast;
+};
+
+/**
+ * A parsed Elm module, where the AST has been serialized to a JSON string.
+ */
+export type ParsedModule = Omit<UnserializedParsedModule, 'ast'> & {
+  ast: string;
+};

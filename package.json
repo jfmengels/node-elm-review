@@ -41,6 +41,7 @@
     "/new-package/maintenance/",
     "/init-templates/",
     "/vendor/",
+    "/template/project-api/**/*.elm",
     "/template/src/**/*.elm"
   ],
   "scripts": {

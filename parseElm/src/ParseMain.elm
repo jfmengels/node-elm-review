@@ -38,7 +38,7 @@ update (GotFile source) =
         json =
             case parseSource source of
                 Ok ast ->
-                    AstCodec.encode ast
+                    AstCodec.encodeModule ast
 
                 Err _ ->
                     Encode.null
