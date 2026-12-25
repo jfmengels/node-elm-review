@@ -14,7 +14,7 @@
             "elm/json": "1.1.4",
             "elm/time": "1.0.0",
             "elm/url": "1.0.0",
-            "elm/virtual-dom": "1.0.5"
+            "elm/virtual-dom": "1.0.6"
         }
     },
     "test-dependencies": {

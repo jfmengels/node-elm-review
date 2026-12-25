@@ -27,7 +27,7 @@
             "elm/random": "1.0.0",
             "elm/regex": "1.0.0",
             "elm/time": "1.0.0",
-            "elm/virtual-dom": "1.0.5",
+            "elm/virtual-dom": "1.0.6",
             "elm-explorations/test": "2.2.1",
             "pzp1997/assoc-list": "1.0.0",
             "rtfeldman/elm-hex": "1.0.0",
