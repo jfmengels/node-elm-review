@@ -29,15 +29,29 @@ const SNAPSHOTS = path.join(__dirname, 'run-snapshots');
 /** @type {string | undefined} */
 const SUBCOMMAND = process.argv[2];
 
-const nodeVersionOutput = await $`node --version`;
+const [nodeVersionOutput, elmVersionOutput, nvmrc, elmTooling] = await Promise.all([
+  $`node --version`,
+  $`elm --version`,
+  fsp.readFile('../.nvmrc'),
+  fsp.readFile('../elm-tooling.json').then(b => JSON.parse(b.toString()))
+]);
 const nodeVersion = nodeVersionOutput.stdout.toString().slice(1).trim();
-const nvmrc = await fsp.readFile('../.nvmrc');
-const expectedVersion = nvmrc.toString().trim();
+const elmVersion = elmVersionOutput.stdout.toString().trim();
+const expectedNodeVersion = nvmrc.toString().trim();
+const expectedElmVersion = elmTooling.tools.elm;
 
-if (nodeVersion !== expectedVersion) {
+if (nodeVersion !== expectedNodeVersion) {
   console.error(`INCORRECT NODE VERSION\n`);
   console.error(
-    `You are using Node.js version ${nodeVersion} but you should be using ${expectedVersion}`
+    `You are using Node.js version ${nodeVersion} but you should be using ${expectedNodeVersion}`
+  );
+  process.exit(1);
+}
+if (elmVersion !== expectedElmVersion) {
+  console.log(JSON.stringify({elmVersion, expectedElmVersion}))
+  console.error(`INCORRECT ELM VERSION\n`);
+  console.error(
+    `You are using Elm version ${elmVersion} but you should be using ${expectedElmVersion}`
   );
   process.exit(1);
 }
