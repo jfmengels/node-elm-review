@@ -7,6 +7,7 @@
   This was an issue for `--config`, `--ignore-dirs`, `--ignore-files`, `--elmjson`, `--compiler` and `--elm-format-path`.
 - Made import cycle error look better for modules with names that are only a single character.
 - Fix prepare-offline help text.
+- Fixed crashes when running several `elm-review` processes at the same time, where one could load an application that another was still writing.
 - Breaking change for local dev testing: Replaced `LOCAL_ELM_REVIEW_SRC=/path/to/elm-review/src` by `LOCAL_ELM_REVIEW=/path/to/elm-review`.
 
 ## [2.13.5] - 2025-12-30
