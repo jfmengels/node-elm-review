@@ -1,12 +1,12 @@
 import type {
-  Ast,
   Dependencies,
   ElmFile,
   ElmJsonData,
   LinksToRuleDocs,
   NonElmFiles,
   Readme,
-  Source
+  Source,
+  UnserializedParsedModule
 } from './content.ts';
 import type {ElmModule, ElmApp} from './elm-js.js';
 import type {ErrorMessageInfo} from './error-message.ts';
@@ -58,7 +58,7 @@ export type FileReceipt = {
   cacheRequest: CacheRequest | null;
 };
 
-export type CacheRequest = {source: Source; ast: Ast};
+export type CacheRequest = {source: Source; parsed: UnserializedParsedModule};
 
 export type AutofixRequest = {
   confirmationMessage: StyledMessage;
