@@ -9,6 +9,7 @@
 - Fix prepare-offline help text.
 - Fixed crashes when running several `elm-review` processes at the same time, where one could load an application that another was still writing.
 - Breaking change for local dev testing: Replaced `LOCAL_ELM_REVIEW_SRC=/path/to/elm-review/src` by `LOCAL_ELM_REVIEW=/path/to/elm-review`.
+- Fixed `elm.json` being emptied when applying fixes that change both `elm.json` and Elm files, and `elm-format` can't be run (for instance because it isn't installed).
 
 ## [2.13.5] - 2025-12-30
 
