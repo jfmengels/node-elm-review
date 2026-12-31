@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Performance improvements around presenting review results.
+- Fixed an issue where the results of some project rules would never be cached for projects with thousands of modules.
 - Fixed `~` not being resolved to the home folder when used in CLI flags, such as `--config=~/some/path` (`--config ~/some/path` worked correctly).
   This was an issue for `--config`, `--ignore-dirs`, `--ignore-files`, `--elmjson`, `--compiler` and `--elm-format-path`.
 - Made import cycle error look better for modules with names that are only a single character.
