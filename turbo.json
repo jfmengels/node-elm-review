@@ -27,7 +27,8 @@
         "tsc",
         "eslint-check",
         "prettier-check",
-        "test-sync"
+        "jest",
+        "test-run"
       ]
     },
     "testing:offline": {
