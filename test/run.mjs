@@ -22,8 +22,8 @@ $.quiet = true;
 $.stdio = 'pipe';
 $.preferLocal = [path.join(__dirname, '../.node_modules/.bin/')];
 
-const BIN = 'elm-review';
 const TMP = path.join(__dirname, 'temporary');
+const BIN = path.join(TMP, 'bin', 'elm-review');
 const ELM_HOME = path.join(TMP, 'elm-home');
 const SNAPSHOTS = path.join(__dirname, 'run-snapshots');
 /** @type {string | undefined} */
@@ -31,11 +31,11 @@ const SUBCOMMAND = process.argv[2];
 
 const [nodeVersionOutput, elmVersionOutput, nvmrc, elmTooling] =
   await Promise.all([
-  $`node --version`,
-  $`elm --version`,
-  fsp.readFile('../.nvmrc', {encoding: 'utf8'}),
-  fsp.readFile('../elm-tooling.json', {encoding: 'utf8'})
-]);
+    $`node --version`,
+    $`elm --version`,
+    fsp.readFile('../.nvmrc', {encoding: 'utf8'}),
+    fsp.readFile('../elm-tooling.json', {encoding: 'utf8'})
+  ]);
 const nodeVersion = nodeVersionOutput.stdout.toString().slice(1).trim();
 const elmVersion = elmVersionOutput.stdout.toString().trim();
 const expectedNodeVersion = nvmrc.trim();
@@ -52,7 +52,7 @@ if (nodeVersion !== expectedNodeVersion) {
 }
 
 if (elmVersion !== expectedElmVersion) {
-  console.log(JSON.stringify({elmVersion, expectedElmVersion}))
+  console.log(JSON.stringify({elmVersion, expectedElmVersion}));
   console.error(`INCORRECT ELM VERSION\n`);
   console.error(
     `You are using Elm version ${elmVersion} but you should be using ${expectedElmVersion}`
@@ -266,7 +266,7 @@ const createTest = await (async () => {
 const PACK_OUTPUT = await $`npm pack -s ../`.pipe($`tail -n 1`);
 const PACKAGE_PATH = PACK_OUTPUT.valueOf();
 console.log(`Package path is \`${PACKAGE_PATH}\`.`);
-await $`npm install -g ${PACKAGE_PATH}`;
+await $`npm install -g ${PACKAGE_PATH} --prefer-offline --prefix=${TMP}`;
 
 // Init
 
