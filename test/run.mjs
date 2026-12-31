@@ -29,16 +29,19 @@ const SNAPSHOTS = path.join(__dirname, 'run-snapshots');
 /** @type {string | undefined} */
 const SUBCOMMAND = process.argv[2];
 
-const [nodeVersionOutput, elmVersionOutput, nvmrc, elmTooling] = await Promise.all([
+const [nodeVersionOutput, elmVersionOutput, nvmrc, elmTooling] =
+  await Promise.all([
   $`node --version`,
   $`elm --version`,
-  fsp.readFile('../.nvmrc'),
-  fsp.readFile('../elm-tooling.json').then(b => JSON.parse(b.toString()))
+  fsp.readFile('../.nvmrc', {encoding: 'utf8'}),
+  fsp.readFile('../elm-tooling.json', {encoding: 'utf8'})
 ]);
 const nodeVersion = nodeVersionOutput.stdout.toString().slice(1).trim();
 const elmVersion = elmVersionOutput.stdout.toString().trim();
-const expectedNodeVersion = nvmrc.toString().trim();
-const expectedElmVersion = elmTooling.tools.elm;
+const expectedNodeVersion = nvmrc.trim();
+const expectedElmVersion = /** @type {{tools: {elm: string}}} */ (
+  JSON.parse(elmTooling)
+).tools.elm;
 
 if (nodeVersion !== expectedNodeVersion) {
   console.error(`INCORRECT NODE VERSION\n`);
@@ -47,6 +50,7 @@ if (nodeVersion !== expectedNodeVersion) {
   );
   process.exit(1);
 }
+
 if (elmVersion !== expectedElmVersion) {
   console.log(JSON.stringify({elmVersion, expectedElmVersion}))
   console.error(`INCORRECT ELM VERSION\n`);
