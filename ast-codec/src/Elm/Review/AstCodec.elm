@@ -1,4 +1,4 @@
-module Elm.Review.AstCodec exposing (decode, encode)
+module Elm.Review.AstCodec exposing (decode, encode, encodeModule)
 
 import Elm.Review.Vendor.Serialize as S exposing (Codec)
 import Elm.Syntax.Declaration exposing (Declaration(..))
@@ -7,8 +7,8 @@ import Elm.Syntax.Expression exposing (CaseBlock, Expression(..), Function, Func
 import Elm.Syntax.File exposing (File)
 import Elm.Syntax.Import exposing (Import)
 import Elm.Syntax.Infix exposing (Infix, InfixDirection(..))
-import Elm.Syntax.Module exposing (DefaultModuleData, EffectModuleData, Module(..))
-import Elm.Syntax.Node exposing (Node(..))
+import Elm.Syntax.Module as Module exposing (DefaultModuleData, EffectModuleData, Module(..))
+import Elm.Syntax.Node as Node exposing (Node(..))
 import Elm.Syntax.Pattern exposing (Pattern(..), QualifiedNameRef)
 import Elm.Syntax.Range exposing (Range)
 import Elm.Syntax.Signature exposing (Signature)
@@ -22,6 +22,22 @@ import Json.Encode as Encode
 encode : File -> Encode.Value
 encode file_ =
     S.encodeToJson file file_
+
+
+{-| Encode the AST, along with what is needed to add the module to the project without decoding the AST.
+-}
+encodeModule : File -> Encode.Value
+encodeModule file_ =
+    Encode.object
+        [ ( "moduleName", encodeModuleName (Module.moduleName (Node.value file_.moduleDefinition)) )
+        , ( "importedModules", Encode.list (\(Node _ { moduleName }) -> encodeModuleName (Node.value moduleName)) file_.imports )
+        , ( "ast", encode file_ )
+        ]
+
+
+encodeModuleName : List String -> Encode.Value
+encodeModuleName =
+    Encode.list Encode.string
 
 
 decode : Decode.Decoder File

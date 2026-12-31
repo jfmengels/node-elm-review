@@ -1,4 +1,8 @@
-import type {Ast, ElmFile, Source} from './content.ts';
+import type {
+  ParsedModule,
+  Source,
+  UnserializedParsedModule
+} from './content.ts';
 import type {ElmModule, ElmApp} from './elm-js.js';
 import type {Path} from './path.ts';
 import type {SendPort, SubscribePort} from './promisify-port.ts';
@@ -10,7 +14,7 @@ export type ParseJob = {
 
   callback: {
     (error: Error): void;
-    (error: undefined, result: Ast): void;
+    (error: undefined, result: ParsedModule | null): void;
   };
 };
 
@@ -19,7 +23,7 @@ export type ParserApp = ElmApp<ParserPorts>;
 
 type ParserPorts = {
   requestParsing: SendPort<string>;
-  parseResult: SubscribePort<ElmFile>;
+  parseResult: SubscribePort<UnserializedParsedModule | null>;
 };
 
 /**

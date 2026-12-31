@@ -8,6 +8,7 @@ import Elm.Review.AstCodec as AstCodec
 import Elm.Review.CliCommunication as CliCommunication
 import Elm.Review.File
 import Elm.Review.FixExplanation as FixExplanation exposing (FixExplanation)
+import Elm.Review.ProjectApi as ProjectApi
 import Elm.Review.RefusedErrorFixes as RefusedErrorFixes exposing (RefusedErrorFixes)
 import Elm.Review.Reporter as Reporter
 import Elm.Review.SuppressedErrors as SuppressedErrors exposing (SuppressedErrors)
@@ -560,7 +561,7 @@ update msg model =
         ReceivedFile value ->
             case Decode.decodeValue Elm.Review.File.decode value of
                 Ok rawFile ->
-                    case rawFile.ast of
+                    case rawFile.parsed of
                         Nothing ->
                             let
                                 project : Project
@@ -570,17 +571,19 @@ update msg model =
                             ( { model | project = project }
                             , Encode.object
                                 [ ( "path", Encode.string rawFile.path )
-                                , ( "cacheRequest", cacheFileRequest project rawFile.source )
+                                , ( "cacheRequest", cacheFileRequest project rawFile )
                                 ]
                                 |> acknowledgeFileReceipt
                             )
 
-                        Just ast ->
+                        Just { moduleName, importedModules, ast } ->
                             ( { model
                                 | project =
-                                    Project.addParsedModule
+                                    ProjectApi.addParsedModule
                                         { path = rawFile.path
                                         , source = rawFile.source
+                                        , moduleName = moduleName
+                                        , importedModules = importedModules
                                         , ast = ast
                                         }
                                         model.project
@@ -780,7 +783,7 @@ If I am mistaken about the nature of the problem, please open a bug report at ht
                         in
                         ( newModel
                         , cmd
-                            :: List.map (\{ source } -> sendFileToBeCached newProject source) rawFiles
+                            :: List.map (sendFileToBeCached newProject) rawFiles
                             |> Cmd.batch
                         )
 
@@ -846,57 +849,31 @@ dependencyDecoder =
         (Decode.field "docsJson" <| Decode.list Elm.Docs.decoder)
 
 
-cacheFileRequest : Project -> String -> Encode.Value
-cacheFileRequest project source =
-    case
-        project
-            |> Project.modules
-            |> find (\module_ -> module_.source == source)
-    of
+cacheFileRequest : Project -> { a | path : String, source : String } -> Encode.Value
+cacheFileRequest project { path, source } =
+    case ProjectApi.moduleFinder project path of
         Just { ast } ->
             Encode.object
                 [ ( "source", Encode.string source )
-                , ( "ast", AstCodec.encode ast )
+                , ( "parsed", AstCodec.encodeModule ast )
                 ]
 
         Nothing ->
             Encode.null
 
 
-sendFileToBeCached : Project -> String -> Cmd msg
-sendFileToBeCached project source =
-    case
-        project
-            |> Project.modules
-            |> find (\module_ -> module_.source == source)
-    of
+sendFileToBeCached : Project -> { a | path : String, source : String } -> Cmd msg
+sendFileToBeCached project { path, source } =
+    case ProjectApi.moduleFinder project path of
         Just { ast } ->
             Encode.object
                 [ ( "source", Encode.string source )
-                , ( "ast", AstCodec.encode ast )
+                , ( "parsed", AstCodec.encodeModule ast )
                 ]
                 |> cacheFile
 
         Nothing ->
             Cmd.none
-
-
-{-| Find the first element that satisfies a predicate and return
-Just that element. If none match, return Nothing.
-find (\\num -> num > 5) [2, 4, 6, 8] == Just 6
--}
-find : (a -> Bool) -> List a -> Maybe a
-find predicate list =
-    case list of
-        [] ->
-            Nothing
-
-        first :: rest ->
-            if predicate first then
-                Just first
-
-            else
-                find predicate rest
 
 
 refuseError : Rule.ReviewError -> Model -> Model
@@ -906,7 +883,7 @@ refuseError error model =
 
 type Confirmation
     = Accepted
-        { rawFiles : List { path : String, source : String, ast : Maybe Elm.Syntax.File.File }
+        { rawFiles : List Elm.Review.File.RawFile
         , dependencies : Maybe (List Dependency)
         }
     | Refused
@@ -1326,7 +1303,7 @@ pathAndSource project path =
                     Project.readme project |> Maybe.map .content
 
                 else
-                    case find (\module_ -> module_.path == path) (Project.modules project) of
+                    case ProjectApi.moduleFinder project path of
                         Just { source } ->
                             Just source
 
@@ -1607,11 +1584,9 @@ orderFiles ( path, _ ) =
 findSource : Project -> String -> String
 findSource project =
     let
-        elmModules : Dict String String
-        elmModules =
-            -- TODO Add some kind of `Project.getModuleByPath path` to `jfmengels/elm-review` to avoid unnecessary conversion
-            -- or simply one returning a `Dict PathAsString ProjectModules`
-            List.foldl (\{ path, source } acc -> Dict.insert path source acc) Dict.empty (Project.modules project)
+        findModule : String -> Maybe Project.ProjectModule
+        findModule =
+            ProjectApi.moduleFinder project
 
         elmJson : Maybe { path : String, raw : String, project : Elm.Project.Project }
         elmJson =
@@ -1622,8 +1597,8 @@ findSource project =
             Project.readme project
     in
     \filePath ->
-        case Dict.get filePath elmModules of
-            Just source ->
+        case findModule filePath of
+            Just { source } ->
                 source
 
             Nothing ->

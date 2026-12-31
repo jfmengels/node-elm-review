@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Performance improvements around presenting review results.
+- Reduced the memory usage for large projects: ASTs are now kept as JSON strings, and only decoded when a module needs to be analyzed (requires `jfmengels/elm-review` v2.17.0 or later).
 - Fixed `~` not being resolved to the home folder when used in CLI flags, such as `--config=~/some/path` (`--config ~/some/path` worked correctly).
   This was an issue for `--config`, `--ignore-dirs`, `--ignore-files`, `--elmjson`, `--compiler` and `--elm-format-path`.
 - Made import cycle error look better for modules with names that are only a single character.
